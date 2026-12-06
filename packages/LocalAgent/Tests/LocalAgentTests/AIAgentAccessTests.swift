@@ -23,6 +23,17 @@ final class AIAgentAccessTests: LocalAgentTestCase {
         XCTAssertTrue(permissions.isBlocked(LocalAgentChat(id: "user-2", title: "B", kind: .user, username: nil, unread: 0)))
     }
 
+    func testAgentAccessPreservesBaseScopeAndWriteCap() {
+        let base = LocalAgentPermissions(blockedChats: ["2"]).limited(by: AIAgentAccess(level: .ask), allowedChats: ["1", "2"])
+        let result = base.limited(by: AIAgentAccess(), allowedChats: ["2", "3"])
+        XCTAssertEqual(result.allowedChats, ["2"])
+        XCTAssertEqual(result.writeCap, .confirm)
+        XCTAssertTrue(result.isBlocked(LocalAgentChat(id: "2", title: "Blocked", kind: .user, username: nil, unread: 0)))
+        let readOnly = result.limited(by: AIAgentAccess(level: .readOnly), allowedChats: nil)
+        XCTAssertEqual(readOnly.writeCap, .deny)
+        XCTAssertEqual(readOnly.limited(by: AIAgentAccess(level: .ask), allowedChats: nil).writeCap, .deny)
+    }
+
     func testStoreDropsDefaultEntries() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
         defer { try? FileManager.default.removeItem(at: url) }

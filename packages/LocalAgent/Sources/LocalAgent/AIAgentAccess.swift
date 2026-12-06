@@ -90,8 +90,7 @@ extension LocalAgentPermissions {
 
     public func limited(by access: AIAgentAccess, allowedChats: Set<String>?) -> LocalAgentPermissions {
         var result = self
-        result.writeCap = access.writeCap
-        result.allowedChats = allowedChats
+        result.restrict(allowedChats: allowedChats, writeCap: access.writeCap)
         return result
     }
 }

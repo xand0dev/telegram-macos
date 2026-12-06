@@ -18,8 +18,16 @@ extension LocalAgentRule {
 }
 
 extension LocalAgentPermissions {
+    mutating func restrict(allowedChats: Set<String>?, writeCap: LocalAgentRule?) {
+        self.allowedChats = LocalAgentChatScope.intersection(self.allowedChats, allowedChats)
+        if let writeCap {
+            self.writeCap = LocalAgentRule.stricter(self.writeCap ?? .allow, writeCap)
+        }
+    }
+
     public func meet(_ other: LocalAgentPermissions) -> LocalAgentPermissions {
         var result = self
+        result.restrict(allowedChats: other.allowedChats, writeCap: other.writeCap)
         result.enabled = enabled && other.enabled
         result.fullAccess = fullAccess && other.fullAccess
         for action in Set(actions.keys).union(other.actions.keys) {
